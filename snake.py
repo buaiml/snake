@@ -122,7 +122,14 @@ class SnakeGame:
             self._place_food()
         else:
             self.snake.pop()
-            
+
+            old_distance = abs(old_head.x - self.food.x) + abs(old_head.y - self.food.y)
+            new_distance = abs(self.head.x - self.food.x) + abs(self.head.y - self.food.y)
+
+            if new_distance < old_distance:
+                reward = 0.1
+            else:
+                reward = -0.1
             # TODO: can we improve our reward function? 
 
         if not self.headless:
@@ -169,5 +176,16 @@ class SnakeGame:
         taxicab_distance = abs(self.food.x - self.head.x) + abs(self.food.y - self.head.y)
 
         return np.array([
-            # TODO: implement state variables... 12 of them ideally :0
+            self.is_collision(Point(self.head.x + self.direction.dx, self.head.y + self.direction.dy)),
+            self.is_collision(Point(self.head.x + dir_left.dx, self.head.y + dir_left.dy)),
+            self.is_collision(Point(self.head.x + dir_right.dx, self.head.y + dir_right.dy)),
+            self.direction == Direction.LEFT,
+            self.direction == Direction.RIGHT,
+            self.direction == Direction.UP,
+            self.direction == Direction.DOWN,
+            self.food.x < self.head.x,
+            self.food.x > self.head.x,
+            self.food.y < self.head.y,
+            self.food.y > self.head.y,
+            taxicab_distance / (self.w + self.h),
         ], dtype=float)
